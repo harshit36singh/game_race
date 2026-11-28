@@ -366,3 +366,6 @@ function frame(now: number) {
 resize();
 requestAnimationFrame(frame);
 show('menu');
+
+// Dev-only hooks for automated testing in the browser.
+if (import.meta.env.DEV) (window as unknown as { __lr: unknown }).__lr = { startLevel, finish, get game() { return game; } };

@@ -178,3 +178,4 @@ body.touch #popups { top: 18%; }
   .ctl.gas { width: 92px; height: 92px; } .ctl.brake { width: 82px; height: 82px; } .ctl.lean { width: 62px; height: 62px; }
   body.touch #pu-bar { bottom: calc(112px + var(--safe-b)); }
 }
+.result-stars .lr-stars { font-size: inherit; letter-spacing: 6px; }

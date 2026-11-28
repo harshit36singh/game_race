@@ -96,7 +96,7 @@ export class Game {
     this.world.on('post-solve', (c) => {
       if (this.trackFixture(c)) {
         const other = this.otherFixtureData(c);
-        if (other && (other.kind === 'head' || other.kind === 'torso')) this.crashFlag = true;
+        if (other && (other.kind === 'head' || other.kind === 'torso') && this.invuln <= 0) this.crashFlag = true;
       }
     });
 
@@ -148,11 +148,6 @@ export class Game {
     }
     const of = t.otherA ? c.getFixtureA() : c.getFixtureB();
     const od = of.getUserData() as BikePartData | null;
-    // While the shield is popping, the rider passes through the track.
-    if (this.invuln > 0 && od && (od.kind === 'head' || od.kind === 'torso') && of.getBody() === this.bike.chassis) {
-      c.setEnabled(false);
-      return;
-    }
     // One-sided: only collide from the riding side (left of the travel direction).
     // Decided once when the contact starts, then kept, so a hard landing can't flip it.
     let ok = this.oneSided.get(c);

@@ -828,7 +828,7 @@ export function bikePreview(canvas: HTMLCanvasElement, spec: BikeSpec) {
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   const ctx = canvas.getContext('2d')!;
-  const ppm = h / 2.4;
-  ctx.setTransform(dpr * ppm, 0, 0, -dpr * ppm, (dpr * w) / 2, dpr * (h * 0.78));
+  const ppm = Math.min(h / 2.5, w / 3.1);
+  ctx.setTransform(dpr * ppm, 0, 0, -dpr * ppm, (dpr * w) / 2, dpr * (h * 0.95));
   drawBike(ctx, staticPose(0, 0.45 + WHEEL_R), spec, { ppm });
 }
