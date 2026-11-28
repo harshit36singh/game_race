@@ -3,75 +3,129 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#ff9a5a" />
+    <meta name="theme-color" content="#1E1330" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Loop Rider</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
 
+    <!-- Wallet: shown on menu screens -->
+    <div id="wallet" class="lr-coin wallet"><i class="lr-coin-dot"></i><span id="wallet-n">0</span></div>
+
+    <!-- HUD -->
     <div id="hud" class="hidden">
       <div class="hud-left">
-        <div id="hud-time">0.00</div>
-        <div id="hud-level"></div>
-        <div class="progress"><div id="hud-progress"></div></div>
+        <div id="hud-time" class="lr-hud-time">0.00</div>
+        <div id="hud-level" class="lr-hud-sub"></div>
+        <div class="lr-hud-bar"><i id="hud-progress"></i></div>
+        <div id="hud-passive" class="hud-passive"></div>
       </div>
+      <div class="lr-coin hud-coins"><i class="lr-coin-dot"></i><span id="hud-coins">0</span></div>
       <div class="hud-right">
-        <button id="btn-mute" class="round" aria-label="Toggle sound">🔊</button>
-        <button id="btn-pause" class="round" aria-label="Pause">❚❚</button>
+        <button id="btn-mute" class="lr-btn round" aria-label="Toggle sound">♪</button>
+        <button id="btn-pause" class="lr-btn round" aria-label="Pause">❚❚</button>
       </div>
     </div>
 
     <div id="popups"></div>
 
+    <!-- Power-up buttons (desktop + mobile) -->
+    <div id="pu-bar" class="hidden">
+      <button class="lr-pu lr-pu-jump" data-act="jump" aria-label="Super jump">⤒<span class="lr-pu-count" id="pu-jump">0</span><span class="lr-pu-key">Q</span></button>
+      <button class="lr-pu lr-pu-nitro" data-act="nitro" aria-label="Nitro">»<span class="lr-pu-count" id="pu-nitro">0</span><span class="lr-pu-key">E</span></button>
+    </div>
+
+    <!-- Touch driving controls -->
     <div id="touch" class="hidden">
       <div class="pad left">
-        <button data-ctl="brake" aria-label="Brake">BRAKE</button>
-        <button data-ctl="leanBack" aria-label="Lean back">⟲</button>
+        <button data-ctl="brake" class="ctl brake" aria-label="Brake">BRAKE</button>
+        <button data-ctl="leanBack" class="ctl lean" aria-label="Lean back">↺</button>
       </div>
       <div class="pad right">
-        <button data-ctl="leanFwd" aria-label="Lean forward">⟳</button>
-        <button data-ctl="gas" class="gas" aria-label="Gas">GAS</button>
+        <button data-ctl="leanFwd" class="ctl lean" aria-label="Lean forward">↻</button>
+        <button data-ctl="gas" class="ctl gas" aria-label="Gas">GAS</button>
       </div>
     </div>
 
+    <!-- Menu -->
     <div id="menu" class="screen">
-      <h1>LOOP<span>RIDER</span></h1>
+      <h1 class="logo">Loop <span>Rider</span></h1>
       <p class="tag">Flip it. Loop it. Beat your ghost.</p>
-      <button id="btn-play" class="big">PLAY</button>
-      <div class="keys">
-        <div><kbd>↑</kbd>/<kbd>W</kbd> Gas</div>
-        <div><kbd>↓</kbd>/<kbd>S</kbd> Brake / reverse</div>
-        <div><kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> Lean</div>
-        <div><kbd>R</kbd> Restart · <kbd>Esc</kbd> Pause</div>
+      <div class="col">
+        <button id="btn-play" class="lr-btn lr-btn-primary">PLAY</button>
+        <button id="btn-garage" class="lr-btn">Garage</button>
       </div>
-      <p class="small">Every flip takes 1 second off your time.</p>
+      <div class="keys desktop-only">
+        <div><kbd>↑</kbd><kbd>W</kbd> Gas</div>
+        <div><kbd>↓</kbd><kbd>S</kbd> Brake</div>
+        <div><kbd>←</kbd><kbd>→</kbd> Lean / flip</div>
+        <div><kbd>E</kbd> Nitro · <kbd>Q</kbd> Jump</div>
+      </div>
+      <p class="hint">Flips take 1s off your time. Collect coins to buy bikes and power-ups.</p>
     </div>
 
+    <!-- Level select -->
     <div id="levels" class="screen hidden">
-      <h2>Choose a track</h2>
-      <div id="stars-total"></div>
-      <div id="level-grid"></div>
-      <button id="btn-levels-back" class="ghost-btn">Back</button>
+      <h2 class="title">Choose a track</h2>
+      <div id="stars-total" class="sub"></div>
+      <div id="level-grid" class="grid"></div>
+      <button id="btn-levels-back" class="lr-btn">Back</button>
     </div>
 
-    <div id="pause" class="screen dim hidden">
-      <h2>Paused</h2>
-      <button id="btn-resume" class="big">RESUME</button>
-      <button id="btn-restart">Restart</button>
-      <button id="btn-quit" class="ghost-btn">Tracks</button>
-    </div>
-
-    <div id="result" class="screen dim hidden">
-      <h2 id="result-title">Finished!</h2>
-      <div id="result-stars"></div>
-      <div id="result-time"></div>
-      <div id="result-detail"></div>
-      <div class="row">
-        <button id="btn-retry">Retry</button>
-        <button id="btn-next" class="big">NEXT</button>
+    <!-- Garage -->
+    <div id="garage" class="screen hidden">
+      <h2 class="title">Garage</h2>
+      <div class="tabs">
+        <button class="tab is-on" data-tab="bikes">Bikes</button>
+        <button class="tab" data-tab="power">Power-ups</button>
       </div>
-      <button id="btn-result-levels" class="ghost-btn">Tracks</button>
+      <div id="shop-grid" class="grid shop"></div>
+      <button id="btn-garage-back" class="lr-btn">Back</button>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause" class="screen dim hidden">
+      <div class="panel">
+        <h2 class="title">Paused</h2>
+        <div class="col">
+          <button id="btn-resume" class="lr-btn lr-btn-primary">RESUME</button>
+          <button id="btn-restart" class="lr-btn">Restart</button>
+          <button id="btn-quit" class="lr-btn">Tracks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="result" class="screen dim hidden">
+      <div class="panel">
+        <h2 id="result-title" class="title">Finished!</h2>
+        <div id="result-stars" class="result-stars"></div>
+        <div id="result-time" class="result-time"></div>
+        <div id="result-rows" class="rows"></div>
+        <div class="row">
+          <button id="btn-retry" class="lr-btn">Retry</button>
+          <button id="btn-next" class="lr-btn lr-btn-primary">NEXT</button>
+        </div>
+        <div class="row">
+          <button id="btn-result-garage" class="lr-btn small">Garage</button>
+          <button id="btn-result-levels" class="lr-btn small">Tracks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portrait hint on phones -->
+    <div id="rotate" class="screen dim hidden">
+      <div class="phone">⟲</div>
+      <h2 class="title">Turn your phone sideways</h2>
+      <p class="hint">Loop Rider plays best in landscape.</p>
+      <button id="btn-rotate-ok" class="lr-btn">Play anyway</button>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

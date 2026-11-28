@@ -45,6 +45,14 @@ export class Input implements Controls {
       el.addEventListener('pointercancel', set(false));
       el.addEventListener('contextmenu', (e) => e.preventDefault());
     });
+
+    document.querySelectorAll<HTMLElement>('[data-act]').forEach((el) => {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.onAction(el.dataset.act as 'nitro' | 'jump');
+      });
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
   }
 
   private sync() {

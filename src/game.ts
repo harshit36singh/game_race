@@ -92,6 +92,7 @@ export class Game {
     this.shieldArmed = getProfile().pu.shield > 0;
 
     this.world.on('pre-solve', (c) => this.preSolve(c));
+    this.world.on('end-contact', (c) => this.oneSided.delete(c));
     this.world.on('post-solve', (c) => {
       if (this.trackFixture(c)) {
         const other = this.otherFixtureData(c);
@@ -152,16 +153,27 @@ export class Game {
       c.setEnabled(false);
       return;
     }
-    // One-sided: only collide from the left side of the travel direction.
-    const lc = od?.lc ?? { x: 0, y: 0 };
-    const p = of.getBody().getWorldPoint(new Vec2(lc.x, lc.y));
-    const a = td.pts[t.child], b = td.pts[t.child + 1];
-    if (!a || !b) return;
-    const nx = -(b.y - a.y), ny = b.x - a.x;
-    const len = Math.hypot(nx, ny) || 1;
-    const side = ((p.x - a.x) * nx + (p.y - a.y) * ny) / len;
-    if (side < -0.05) c.setEnabled(false);
+    // One-sided: only collide from the riding side (left of the travel direction).
+    // Decided once when the contact starts, then kept, so a hard landing can't flip it.
+    let ok = this.oneSided.get(c);
+    if (ok === undefined) {
+      const lc = od?.lc ?? { x: 0, y: 0 };
+      const body = of.getBody();
+      const p = body.getWorldPoint(new Vec2(lc.x, lc.y));
+      const a = td.pts[t.child], b = td.pts[t.child + 1];
+      if (!a || !b) return;
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+      const side = (p.x - a.x) * nx + (p.y - a.y) * ny;
+      const v = body.getLinearVelocityFromWorldPoint(p);
+      const into = v.x * nx + v.y * ny; // < 0: moving down onto the riding side
+      ok = side >= -0.05 || (into < -0.3 && side > -0.6);
+      this.oneSided.set(c, ok);
+    }
+    if (!ok) c.setEnabled(false);
   }
+
+  private oneSided = new WeakMap<Contact, boolean>();
 
   private updateLoopPhases() {
     const p = this.bike.chassis.getPosition();

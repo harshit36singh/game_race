@@ -35,19 +35,19 @@ export const BIKES: BikeSpec[] = [
     id: 'frost', name: 'Frost Fang', price: 650, style: 'sport',
     desc: 'Sport fairing, higher top speed, stiffer springs.',
     paint: '#E8FBFF', accent: '#29E3D6', suit: '#13305E', helmet: '#29E3D6',
-    maxSpeed: 66, torque: 16.5, lean: 34, grip: 1.5, susp: 5,
+    maxSpeed: 63, torque: 15.5, lean: 35, grip: 1.5, susp: 5,
   },
   {
     id: 'volt', name: 'Volt X', price: 1100, style: 'sport',
     desc: 'Electric torque. Snappy flips, sticky tyres.',
     paint: '#9BE05A', accent: '#1E1330', suit: '#1E1330', helmet: '#9BE05A',
-    maxSpeed: 70, torque: 18, lean: 38, grip: 1.6, susp: 5.2,
+    maxSpeed: 65, torque: 16, lean: 39, grip: 1.6, susp: 5.2,
   },
   {
     id: 'inferno', name: 'Inferno GT', price: 1800, style: 'sport',
     desc: 'The fastest thing in the garage. Hold on.',
     paint: '#E8263A', accent: '#FFC93C', suit: '#2A0E1A', helmet: '#FFC93C',
-    maxSpeed: 74, torque: 19.5, lean: 42, grip: 1.7, susp: 5.5,
+    maxSpeed: 67, torque: 16.5, lean: 44, grip: 1.75, susp: 5.4,
   },
 ];
 

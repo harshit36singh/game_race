@@ -149,8 +149,8 @@ export class TrackBuilder {
   /** Stair steps going up or down. */
   steps(count: number, w: number, h: number) {
     for (let i = 0; i < count; i++) {
-      this.slope(w * 0.35, h);
-      this.flat(w * 0.65);
+      this.slope(w * 0.55, h);
+      this.flat(w * 0.45);
     }
     return this;
   }
